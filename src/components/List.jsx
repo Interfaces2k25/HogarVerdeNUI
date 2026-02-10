@@ -1,6 +1,11 @@
 import Card from "./Card";
 import SearchBar from "./SearchBar";
 import { useMemo, useState } from "react";
+
+import useVoiceRecognition from "../hooks/useVoiceRecognition";
+import { Mic } from "lucide-react"; // npm install lucide-react
+
+
 //useState para manejar el estado de la búsqueda, useMemo para optimizar cálculos de filtrado y categorías
 
 /**
@@ -14,6 +19,9 @@ import { useMemo, useState } from "react";
 function ProductListGeneric({ products = [] }) {
   const [searchTerm, setSearchTerm] = useState(""); //Guarda lo que escribe el usuario en el buscador
 
+  const voice = useVoiceRecognition((text) => {
+    setSearchTerm(text);
+  });
 
   //Si el usuario no ha introducido nada, se muestran todos los productos
   const filteredProducts = useMemo(() => {
@@ -42,6 +50,27 @@ function ProductListGeneric({ products = [] }) {
   //Detectar si el dispositivo en el que estamos es móvil
   const isMobile = /Mobi|Android/i.test(navigator.userAgent);
 
+  // --- GESTO SWIPE PARA MÓVIL ---
+  const [touchStartX, setTouchStartX] = useState(null);
+
+  const handleTouchStart = (e) => {
+    setTouchStartX(e.touches[0].clientX);
+  };
+
+  const handleTouchEnd = (e) => {
+    if (touchStartX === null) return;
+
+    const touchEndX = e.changedTouches[0].clientX;
+    const diffX = touchEndX - touchStartX;
+
+    // Swipe horizontal a la derecha
+    if (diffX > 50 && voice.isSupported) {
+      voice.startListening();
+    }
+
+    setTouchStartX(null);
+  };
+
 
   return (
     <div className="flex flex-col w-full gap-12 px-6">
@@ -49,7 +78,11 @@ function ProductListGeneric({ products = [] }) {
         NUESTROS PRODUCTOS
       </h1>
 
-      <div className="relative z-10 w-full max-w-lg mx-auto mb-6">
+      <div
+        className="relative z-10 flex flex-col w-full max-w-lg mx-auto mb-6"
+        onTouchStart={isMobile ? handleTouchStart : undefined}
+        onTouchEnd={isMobile ? handleTouchEnd : undefined}
+      >
         <SearchBar
           searchTerm={searchTerm} //Valor actual del input
           onSearchChange={setSearchTerm} //Función que actualiza el estado
@@ -57,14 +90,20 @@ function ProductListGeneric({ products = [] }) {
           className={!isMobile ? "pr-12" : ""} //Para el micrófono
         />
 
+        {isMobile && voice.isSupported && (
+          <p className="mt-2 text-sm text-center text-gray-500 select-none">
+            Desliza <span className="inline-block mx-1">→</span> para buscar por voz
+          </p>
+        )}
+
         {/* Botón de voz solo si es desktop y soporta reconocimiento */}
         {!isMobile && voice.isSupported && (
           <button
             onClick={voice.startListening}
-            className={`absolute right-3 top-1/2 -translate-y-1/2 transition
+            className={`absolute right-3 top-[33%] -translate-y-1/2 transition
               ${voice.isListening
                 ? "text-red-500 animate-pulse"
-                : "text-gray-400 hover:text-blue-600"
+                : "text-gray-400 hover:text-[var(--color-primary)]"
               }`}
             title="Buscar por voz"
           >
