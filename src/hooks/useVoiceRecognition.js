@@ -23,13 +23,14 @@ import { useState, useEffect, useRef } from "react";
  * Inicia el reconocimiento de voz (si el navegador lo soporta).
  */
 const useVoiceRecognition = (onResult) => {
-  const SpeechRecognition =
-    window.SpeechRecognition || window.webkitSpeechRecognition;
+
+  // Detecta si el navegador soporta reconocimiento de vo
+  const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
 
   const [isListening, setIsListening] = useState(false);
   const recognitionRef = useRef(null);
-
-  const isSupported = !!SpeechRecognition; 
+  // Booleano que indica si la API está disponible
+  const isSupported = !!SpeechRecognition;
 
   useEffect(() => {
     if (!isSupported) return;
@@ -39,6 +40,7 @@ const useVoiceRecognition = (onResult) => {
     recognition.continuous = false;
     recognition.interimResults = false;
 
+    // Obtiene el texto reconocido y lo envía al componente
     recognition.onresult = (event) => {
       const text = event.results[0][0].transcript;
       onResult(text);
@@ -55,6 +57,7 @@ const useVoiceRecognition = (onResult) => {
     recognitionRef.current = recognition;
   }, [SpeechRecognition, onResult, isSupported]);
 
+  // Inicia el reconocimiento de voz
   const startListening = () => {
     if (!isSupported || !recognitionRef.current) return;
     try {
@@ -65,10 +68,11 @@ const useVoiceRecognition = (onResult) => {
     }
   };
 
+  // Lo que el hook expone al componente
   return {
     isSupported,
     isListening,
-    startListening: isSupported ? startListening : () => {}
+    startListening: isSupported ? startListening : () => { }
   };
 };
 

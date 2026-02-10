@@ -50,7 +50,7 @@ function ProductListGeneric({ products = [] }) {
   //Detectar si el dispositivo en el que estamos es móvil
   const isMobile = /Mobi|Android/i.test(navigator.userAgent);
 
-  // --- GESTO SWIPE PARA MÓVIL ---
+  //GESTO SWIPE PARA MÓVIL
   const [touchStartX, setTouchStartX] = useState(null);
 
   const handleTouchStart = (e) => {
