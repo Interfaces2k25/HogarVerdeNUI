@@ -51,19 +51,22 @@ function ProductListGeneric({ products = [] }) {
   const isMobile = /Mobi|Android/i.test(navigator.userAgent);
 
   //GESTO SWIPE PARA MÓVIL
+  //Guarda la posición inicial del dedo en la pantalla
   const [touchStartX, setTouchStartX] = useState(null);
 
+  //Detecta donde empieza el gesto táctil
   const handleTouchStart = (e) => {
     setTouchStartX(e.touches[0].clientX);
   };
 
+  //Calcula cuánto se ha desplazado el dedo
   const handleTouchEnd = (e) => {
     if (touchStartX === null) return;
 
     const touchEndX = e.changedTouches[0].clientX;
     const diffX = touchEndX - touchStartX;
 
-    // Swipe horizontal a la derecha
+    // Swipe horizontal a la derecha para activar la búsqueda de voz
     if (diffX > 50 && voice.isSupported) {
       voice.startListening();
     }
@@ -80,8 +83,8 @@ function ProductListGeneric({ products = [] }) {
 
       <div
         className="relative z-10 flex flex-col w-full max-w-lg mx-auto mb-6"
-        onTouchStart={isMobile ? handleTouchStart : undefined}
-        onTouchEnd={isMobile ? handleTouchEnd : undefined}
+        onTouchStart={isMobile ? handleTouchStart : undefined} //Detectar el inicio del gesto del swipe solo en móvil
+        onTouchEnd={isMobile ? handleTouchEnd : undefined} //Detectar el final del gesto y activa el reconocimiento de voz
       >
         <SearchBar
           searchTerm={searchTerm} //Valor actual del input
@@ -90,6 +93,7 @@ function ProductListGeneric({ products = [] }) {
           className={!isMobile ? "pr-12" : ""} //Para el micrófono
         />
 
+        {/* Swipe sólo para móvil */}
         {isMobile && voice.isSupported && (
           <p className="mt-2 text-sm text-center text-gray-500 select-none">
             Desliza <span className="inline-block mx-1">→</span> para buscar por voz
