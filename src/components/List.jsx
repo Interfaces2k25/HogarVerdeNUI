@@ -1,6 +1,6 @@
 import Card from "./Card";
 import SearchBar from "./SearchBar";
-import { useMemo, useState } from "react"; 
+import { useMemo, useState } from "react";
 //useState para manejar el estado de la búsqueda, useMemo para optimizar cálculos de filtrado y categorías
 
 /**
@@ -39,6 +39,9 @@ function ProductListGeneric({ products = [] }) {
     ];
   }, [filteredProducts]);
 
+  //Detectar si el dispositivo en el que estamos es móvil
+  const isMobile = /Mobi|Android/i.test(navigator.userAgent);
+
 
   return (
     <div className="flex flex-col w-full gap-12 px-6">
@@ -46,13 +49,31 @@ function ProductListGeneric({ products = [] }) {
         NUESTROS PRODUCTOS
       </h1>
 
-      <SearchBar
-        searchTerm={searchTerm} //Valor actual del input
-        onSearchChange={setSearchTerm} //Función que actualiza el estado
-        placeholder="Buscar plantas por nombre..."
-      />
+      <div className="relative z-10 w-full max-w-lg mx-auto mb-6">
+        <SearchBar
+          searchTerm={searchTerm} //Valor actual del input
+          onSearchChange={setSearchTerm} //Función que actualiza el estado
+          placeholder="Buscar plantas por nombre..."
+          className={!isMobile ? "pr-12" : ""} //Para el micrófono
+        />
 
-      
+        {/* Botón de voz solo si es desktop y soporta reconocimiento */}
+        {!isMobile && voice.isSupported && (
+          <button
+            onClick={voice.startListening}
+            className={`absolute right-3 top-1/2 -translate-y-1/2 transition
+              ${voice.isListening
+                ? "text-red-500 animate-pulse"
+                : "text-gray-400 hover:text-blue-600"
+              }`}
+            title="Buscar por voz"
+          >
+            <Mic size={20} />
+          </button>
+        )}
+      </div>
+
+
       {filteredProducts.length === 0 && ( // Mensaje si no hay productos que coincidan con la búsqueda
         <p className="mt-10 italic text-center text-[var(--color-error)]">
           No hay productos que coincidan con la búsqueda
