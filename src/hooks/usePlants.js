@@ -22,5 +22,4 @@ export const usePlants = () => {
     }, []);
 
     return { data, loading, error };
-
 }
