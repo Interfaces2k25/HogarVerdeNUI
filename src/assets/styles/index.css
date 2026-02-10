@@ -3,8 +3,16 @@
 @tailwind utilities;
 
 :root {
+  /*Colores primarios y secundarios*/
   --color-primary: rgba(71, 79, 35, 1);
   --color-secondary: rgba(212, 218, 178, 1);
+  --color-bubble: #D9E3B4;
+  
+  /*State colors*/
+  --color-error: rgba(204, 51, 0, 1);
+  --color-succes: rgba(85, 195, 51, 1);
+  --color-info: rgba(144, 177, 219, 1);
+  --color-warning: rgba(255, 214, 0, 1);
 }
 
 
